@@ -1,0 +1,290 @@
+[
+  {
+    "id": "one-piece",
+    "title": "One Piece",
+    "author": "Eiichiro Oda",
+    "genres": ["Action", "Adventure", "Fantasy"],
+    "status": "ongoing",
+    "total_chapters": 1120,
+    "description": "Monkey D. Luffy sails the Grand Line with his crew in search of the legendary treasure One Piece."
+  },
+  {
+    "id": "berserk",
+    "title": "Berserk",
+    "author": "Kentaro Miura",
+    "genres": ["Action", "Dark Fantasy", "Drama"],
+    "status": "ongoing",
+    "total_chapters": 376,
+    "description": "Guts, the Black Swordsman, battles demons and fate in a brutal medieval world."
+  },
+  {
+    "id": "vagabond",
+    "title": "Vagabond",
+    "author": "Takehiko Inoue",
+    "genres": ["Action", "Historical", "Drama"],
+    "status": "hiatus",
+    "total_chapters": 327,
+    "description": "A fictionalized account of the life of swordsman Miyamoto Musashi."
+  },
+  {
+    "id": "vinland-saga",
+    "title": "Vinland Saga",
+    "author": "Makoto Yukimura",
+    "genres": ["Action", "Adventure", "Historical"],
+    "status": "ongoing",
+    "total_chapters": 212,
+    "description": "Young Thorfinn seeks revenge against his father's killer and later searches for a peaceful land."
+  },
+  {
+    "id": "monster",
+    "title": "Monster",
+    "author": "Naoki Urasawa",
+    "genres": ["Mystery", "Psychological", "Thriller"],
+    "status": "completed",
+    "total_chapters": 162,
+    "description": "Dr. Kenzo Tenma tracks down a former patient who grew into a charismatic serial killer."
+  },
+  {
+    "id": "20th-century-boys",
+    "title": "20th Century Boys",
+    "author": "Naoki Urasawa",
+    "genres": ["Mystery", "Sci-Fi", "Thriller"],
+    "status": "completed",
+    "total_chapters": 249,
+    "description": "Childhood friends uncover a cult using their boyhood book of prophecies to threaten the world."
+  },
+  {
+    "id": "fullmetal-alchemist",
+    "title": "Fullmetal Alchemist",
+    "author": "Hiromu Arakawa",
+    "genres": ["Action", "Adventure", "Fantasy"],
+    "status": "completed",
+    "total_chapters": 108,
+    "description": "Two brothers search for the Philosopher's Stone to restore their bodies after a failed alchemy ritual."
+  },
+  {
+    "id": "death-note",
+    "title": "Death Note",
+    "author": "Tsugumi Ohba",
+    "genres": ["Mystery", "Psychological", "Thriller"],
+    "status": "completed",
+    "total_chapters": 108,
+    "description": "A high school student discovers a notebook that kills anyone whose name is written inside."
+  },
+  {
+    "id": "attack-on-titan",
+    "title": "Attack on Titan",
+    "author": "Hajime Isayama",
+    "genres": ["Action", "Dark Fantasy", "Drama"],
+    "status": "completed",
+    "total_chapters": 139,
+    "description": "Humanity fights for survival behind giant walls against man-eating Titans."
+  },
+  {
+    "id": "hunter-x-hunter",
+    "title": "Hunter x Hunter",
+    "author": "Yoshihiro Togashi",
+    "genres": ["Action", "Adventure", "Fantasy"],
+    "status": "hiatus",
+    "total_chapters": 400,
+    "description": "Gon Freecss becomes a licensed Hunter to find his missing father."
+  },
+  {
+    "id": "naruto",
+    "title": "Naruto",
+    "author": "Masashi Kishimoto",
+    "genres": ["Action", "Adventure", "Fantasy"],
+    "status": "completed",
+    "total_chapters": 700,
+    "description": "A young ninja ostracized by his village dreams of becoming the Hokage."
+  },
+  {
+    "id": "bleach",
+    "title": "Bleach",
+    "author": "Tite Kubo",
+    "genres": ["Action", "Supernatural", "Fantasy"],
+    "status": "completed",
+    "total_chapters": 686,
+    "description": "Ichigo Kurosaki gains the powers of a Soul Reaper to protect the living and guide lost spirits."
+  },
+  {
+    "id": "jujutsu-kaisen",
+    "title": "Jujutsu Kaisen",
+    "author": "Gege Akutami",
+    "genres": ["Action", "Supernatural", "Dark Fantasy"],
+    "status": "completed",
+    "total_chapters": 271,
+    "description": "Yuji Itadori swallows a cursed talisman and joins a secret organization of Jujutsu sorcerers."
+  },
+  {
+    "id": "chainsaw-man",
+    "title": "Chainsaw Man",
+    "author": "Tatsuki Fujimoto",
+    "genres": ["Action", "Dark Fantasy", "Horror"],
+    "status": "ongoing",
+    "total_chapters": 175,
+    "description": "Denji merges with his chainsaw devil pet Pochita and hunts devils for Public Safety."
+  },
+  {
+    "id": "demon-slayer",
+    "title": "Demon Slayer: Kimetsu no Yaiba",
+    "author": "Koyoharu Gotouge",
+    "genres": ["Action", "Historical", "Supernatural"],
+    "status": "completed",
+    "total_chapters": 205,
+    "description": "Tanjiro Kamado joins the Demon Slayer Corps to avenge his family and cure his sister."
+  },
+  {
+    "id": "my-hero-academia",
+    "title": "My Hero Academia",
+    "author": "Kohei Horikoshi",
+    "genres": ["Action", "Sci-Fi", "Superhero"],
+    "status": "completed",
+    "total_chapters": 430,
+    "description": "Quirkless Izuku Midoriya inherits the greatest hero's power and enrolls at U.A. High."
+  },
+  {
+    "id": "spy-x-family",
+    "title": "SPY x FAMILY",
+    "author": "Tatsuya Endo",
+    "genres": ["Action", "Comedy", "Slice of Life"],
+    "status": "ongoing",
+    "total_chapters": 103,
+    "description": "A spy, an assassin, and a telepathic child form a fake family for a covert mission."
+  },
+  {
+    "id": "kaguya-sama",
+    "title": "Kaguya-sama: Love Is War",
+    "author": "Aka Akasaka",
+    "genres": ["Comedy", "Romance", "Slice of Life"],
+    "status": "completed",
+    "total_chapters": 281,
+    "description": "Two proud student council geniuses wage psychological warfare to make the other confess."
+  },
+  {
+    "id": "horimiya",
+    "title": "Horimiya",
+    "author": "HERO",
+    "genres": ["Comedy", "Romance", "Slice of Life"],
+    "status": "completed",
+    "total_chapters": 122,
+    "description": "Two classmates discover each other's hidden sides outside of school."
+  },
+  {
+    "id": "fruits-basket",
+    "title": "Fruits Basket",
+    "author": "Natsuki Takaya",
+    "genres": ["Drama", "Romance", "Supernatural"],
+    "status": "completed",
+    "total_chapters": 136,
+    "description": "Tohru Honda moves in with the Sohma family, whose members are cursed by the Chinese zodiac."
+  },
+  {
+    "id": "frieren",
+    "title": "Frieren: Beyond Journey's End",
+    "author": "Kanehito Yamada",
+    "genres": ["Adventure", "Drama", "Fantasy"],
+    "status": "ongoing",
+    "total_chapters": 132,
+    "description": "An immortal elf mage reflects on mortality and companionship after defeating the Demon King."
+  },
+  {
+    "id": "dungeon-meshi",
+    "title": "Delicious in Dungeon",
+    "author": "Ryoko Kui",
+    "genres": ["Adventure", "Comedy", "Fantasy"],
+    "status": "completed",
+    "total_chapters": 97,
+    "description": "Adventurers cook and eat dungeon monsters to survive while rescuing a fallen party member."
+  },
+  {
+    "id": "slam-dunk",
+    "title": "Slam Dunk",
+    "author": "Takehiko Inoue",
+    "genres": ["Comedy", "Drama", "Sports"],
+    "status": "completed",
+    "total_chapters": 276,
+    "description": "Delinquent Hanamichi Sakuragi joins his high school basketball team and discovers a passion for the sport."
+  },
+  {
+    "id": "haikyuu",
+    "title": "Haikyuu!!",
+    "author": "Haruichi Furudate",
+    "genres": ["Comedy", "Drama", "Sports"],
+    "status": "completed",
+    "total_chapters": 402,
+    "description": "Short volleyball prodigy Shoyo Hinata teams up with setter Tobio Kageyama to reach nationals."
+  },
+  {
+    "id": "blue-lock",
+    "title": "Blue Lock",
+    "author": "Muneyuki Kaneshiro",
+    "genres": ["Action", "Drama", "Sports"],
+    "status": "ongoing",
+    "total_chapters": 274,
+    "description": "Three hundred young strikers compete in an intense facility to create Japan's ultimate egoist forward."
+  },
+  {
+    "id": "akira",
+    "title": "Akira",
+    "author": "Katsuhiro Otomo",
+    "genres": ["Action", "Sci-Fi", "Thriller"],
+    "status": "completed",
+    "total_chapters": 120,
+    "description": "In post-apocalyptic Neo-Tokyo, a biker gang member awakens catastrophic psychic powers."
+  },
+  {
+    "id": "pluto",
+    "title": "Pluto",
+    "author": "Naoki Urasawa",
+    "genres": ["Mystery", "Sci-Fi", "Thriller"],
+    "status": "completed",
+    "total_chapters": 65,
+    "description": "Europol robot detective Gesicht investigates the murders of the world's most advanced robots."
+  },
+  {
+    "id": "steins-gate",
+    "title": "Steins;Gate",
+    "author": "Yomi Sarachi",
+    "genres": ["Drama", "Sci-Fi", "Thriller"],
+    "status": "completed",
+    "total_chapters": 23,
+    "description": "Self-proclaimed mad scientist Rintaro Okabe accidentally invents a way to send messages to the past."
+  },
+  {
+    "id": "oyasumi-punpun",
+    "title": "Goodnight Punpun",
+    "author": "Inio Asano",
+    "genres": ["Drama", "Psychological", "Slice of Life"],
+    "status": "completed",
+    "total_chapters": 147,
+    "description": "A coming-of-age drama following Punpun from elementary school into troubled adulthood."
+  },
+  {
+    "id": "kingdom",
+    "title": "Kingdom",
+    "author": "Yasuhisa Hara",
+    "genres": ["Action", "Drama", "Historical"],
+    "status": "ongoing",
+    "total_chapters": 805,
+    "description": "War orphan Xin fights to become the greatest general under the heavens during China's Warring States period."
+  },
+  {
+    "id": "tokyo-ghoul",
+    "title": "Tokyo Ghoul",
+    "author": "Sui Ishida",
+    "genres": ["Action", "Dark Fantasy", "Horror"],
+    "status": "completed",
+    "total_chapters": 143,
+    "description": "College student Ken Kaneki survives a ghoul attack and becomes a half-ghoul navigating two worlds."
+  },
+  {
+    "id": "one-punch-man",
+    "title": "One-Punch Man",
+    "author": "ONE",
+    "genres": ["Action", "Comedy", "Sci-Fi"],
+    "status": "ongoing",
+    "total_chapters": 205,
+    "description": "Saitama can defeat any opponent with a single punch and struggles to find a worthy challenge."
+  }
+]
