@@ -8,6 +8,8 @@ import (
 	backenddb "mangahub/internal/backend/db"
 	"mangahub/internal/backend/repository"
 	"mangahub/internal/backend/service"
+	"mangahub/internal/backend/tcp"
+	"mangahub/internal/backend/udp"
 	"mangahub/internal/backend/ws"
 	"mangahub/internal/config"
 )
@@ -31,7 +33,22 @@ func main() {
 	libraryRepo := repository.NewLibraryRepo(sqlDB)
 
 	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret)
-	librarySvc := service.NewLibraryService(libraryRepo, catClient, service.NoopProgressNotifier{})
+
+	tcpHub := tcp.NewHub(authSvc)
+	go func() {
+		if err := tcpHub.ListenAndServe(cfg.TCPAddr); err != nil {
+			log.Fatalf("run TCP hub: %v", err)
+		}
+	}()
+
+	udpBroadcaster := udp.NewBroadcaster()
+	go func() {
+		if err := udpBroadcaster.ListenAndServe(cfg.UDPAddr); err != nil {
+			log.Fatalf("run UDP broadcaster: %v", err)
+		}
+	}()
+
+	librarySvc := service.NewLibraryService(libraryRepo, catClient, tcpHub)
 
 	hub := ws.NewHub()
 	go hub.Run()
@@ -41,7 +58,7 @@ func main() {
 		LibraryService:  librarySvc,
 		CatalogClient:   catClient,
 		MangaCache:      service.NoopMangaCache{},
-		ReleaseNotifier: service.NoopReleaseNotifier{},
+		ReleaseNotifier: udpBroadcaster,
 		WSHub:           hub,
 	})
 

@@ -9,6 +9,8 @@ import (
 // Config holds runtime settings loaded from environment variables (and optional .env file).
 type Config struct {
 	HTTPAddr          string
+	TCPAddr           string
+	UDPAddr           string
 	GRPCAddr          string
 	CatalogGRPCTarget string
 	BackendDBPath     string
@@ -24,6 +26,8 @@ func Load() Config {
 
 	return Config{
 		HTTPAddr:          getEnv("HTTP_ADDR", ":8080"),
+		TCPAddr:           getEnv("TCP_ADDR", ":9090"),
+		UDPAddr:           getEnv("UDP_ADDR", ":9091"),
 		GRPCAddr:          getEnv("GRPC_ADDR", ":9092"),
 		CatalogGRPCTarget: getEnv("CATALOG_GRPC_TARGET", "localhost:9092"),
 		BackendDBPath:     getEnv("BACKEND_DB_PATH", "./data/backend.db"),
