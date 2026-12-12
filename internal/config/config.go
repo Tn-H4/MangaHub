@@ -15,6 +15,7 @@ type Config struct {
 	CatalogDBPath     string
 	SeedPath          string
 	JWTSecret         string
+	UDPAddr           string
 }
 
 // Load reads an optional .env file in the working directory and populates Config
@@ -30,6 +31,7 @@ func Load() Config {
 		CatalogDBPath:     getEnv("CATALOG_DB_PATH", "./data/catalog.db"),
 		SeedPath:          getEnv("SEED_PATH", "./data/manga_seed.json"),
 		JWTSecret:         getEnv("JWT_SECRET", "change-me"),
+		UDPAddr:           getEnv("UDP_ADDR", "localhost:9093"),
 	}
 }
 

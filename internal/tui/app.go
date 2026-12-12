@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
@@ -18,25 +19,36 @@ type App struct {
 	statusBar   *tview.TextView
 	session     *session.Session
 	client      *api.Client
+	udpAddr     string
+	notifier    *api.Notifier
 	currentPage string
 
-	login   *screens.LoginScreen
-	browser *screens.BrowserScreen
-	details *screens.DetailsScreen
-	library *screens.LibraryScreen
-	chat    *screens.ChatScreen
-	status  *screens.StatusScreen
+	login         *screens.LoginScreen
+	browser       *screens.BrowserScreen
+	details       *screens.DetailsScreen
+	createManga   *screens.CreateMangaScreen
+	library       *screens.LibraryScreen
+	chat          *screens.ChatScreen
+	status        *screens.StatusScreen
+	notifications *screens.Notifications
 }
 
-func NewApp(sess *session.Session, client *api.Client) *App {
+func NewApp(sess *session.Session, client *api.Client, udpAddr ...string) *App {
+	addr := "localhost:9093"
+	if len(udpAddr) > 0 && strings.TrimSpace(udpAddr[0]) != "" {
+		addr = strings.TrimSpace(udpAddr[0])
+	}
+
 	a := &App{
-		app:         tview.NewApplication(),
-		pages:       tview.NewPages(),
-		headerBar:   tview.NewTextView().SetDynamicColors(true),
-		statusBar:   tview.NewTextView().SetDynamicColors(true),
-		session:     sess,
-		client:      client,
-		currentPage: screens.PageLogin,
+		app:           tview.NewApplication(),
+		pages:         tview.NewPages(),
+		headerBar:     tview.NewTextView().SetDynamicColors(true),
+		statusBar:     tview.NewTextView().SetDynamicColors(true),
+		session:       sess,
+		client:        client,
+		udpAddr:       addr,
+		currentPage:   screens.PageLogin,
+		notifications: screens.NewNotifications(),
 	}
 
 	a.headerBar.SetRegions(true).SetBackgroundColor(tcell.ColorDarkBlue)
@@ -49,8 +61,9 @@ func NewApp(sess *session.Session, client *api.Client) *App {
 		switch target {
 		case "quit":
 			a.chat.Disconnect()
+			a.unsubscribeNotifications()
 			a.app.Stop()
-		case screens.PageBrowser, screens.PageLibrary, screens.PageChat, screens.PageStatus:
+		case screens.PageBrowser, screens.PageLibrary, screens.PageChat, screens.PageStatus, screens.PageNotifications:
 			if a.session.IsLoggedIn() {
 				a.ShowPage(target)
 			}
@@ -74,6 +87,7 @@ func NewApp(sess *session.Session, client *api.Client) *App {
 	a.login = screens.NewLogin(deps)
 	a.browser = screens.NewBrowser(deps)
 	a.details = screens.NewDetails(deps)
+	a.createManga = screens.NewCreateManga(deps)
 	a.library = screens.NewLibrary(deps)
 	a.chat = screens.NewChat(deps)
 	a.status = screens.NewStatus(deps)
@@ -81,9 +95,11 @@ func NewApp(sess *session.Session, client *api.Client) *App {
 	a.pages.AddPage(screens.PageLogin, a.login.Root, true, true)
 	a.pages.AddPage(screens.PageBrowser, a.browser.Root, true, false)
 	a.pages.AddPage(screens.PageDetails, a.details.Root, true, false)
+	a.pages.AddPage(screens.PageCreateManga, a.createManga.Root, true, false)
 	a.pages.AddPage(screens.PageLibrary, a.library.Root, true, false)
 	a.pages.AddPage(screens.PageChat, a.chat.Root, true, false)
 	a.pages.AddPage(screens.PageStatus, a.status.Root, true, false)
+	a.pages.AddPage(screens.PageNotifications, a.notifications.View, true, false)
 
 	root := tview.NewFlex().SetDirection(tview.FlexRow).
 		AddItem(a.headerBar, 1, 0, false).
@@ -93,6 +109,7 @@ func NewApp(sess *session.Session, client *api.Client) *App {
 	a.app.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		if event.Key() == tcell.KeyCtrlQ {
 			a.chat.Disconnect()
+			a.unsubscribeNotifications()
 			a.app.Stop()
 			return nil
 		}
@@ -112,6 +129,9 @@ func NewApp(sess *session.Session, client *api.Client) *App {
 		case tcell.KeyF4:
 			a.ShowPage(screens.PageStatus)
 			return nil
+		case tcell.KeyF5:
+			a.ShowPage(screens.PageNotifications)
+			return nil
 		}
 		return event
 	})
@@ -122,6 +142,7 @@ func NewApp(sess *session.Session, client *api.Client) *App {
 
 func (a *App) Run() error {
 	defer a.chat.Disconnect()
+	defer a.unsubscribeNotifications()
 	return a.app.Run()
 }
 
@@ -135,6 +156,9 @@ func (a *App) ShowPage(name string) {
 	}
 
 	a.currentPage = name
+	if name == screens.PageNotifications {
+		a.notifications.ClearUnread()
+	}
 	a.pages.SwitchToPage(name)
 	a.updateHeader()
 
@@ -145,6 +169,9 @@ func (a *App) ShowPage(name string) {
 		a.browser.Load()
 	case screens.PageDetails:
 		a.details.Focus()
+	case screens.PageCreateManga:
+		a.createManga.Reset()
+		a.createManga.Focus()
 	case screens.PageLibrary:
 		a.library.Load()
 	case screens.PageChat:
@@ -152,6 +179,8 @@ func (a *App) ShowPage(name string) {
 	case screens.PageStatus:
 		a.status.Refresh()
 		a.status.Focus()
+	case screens.PageNotifications:
+		a.app.SetFocus(a.notifications.View)
 	}
 }
 
@@ -167,17 +196,55 @@ func (a *App) OpenDetails(mangaID string) {
 }
 
 func (a *App) onLogin() {
+	a.subscribeNotifications()
 	a.updateHeader()
 	a.ShowPage(screens.PageBrowser)
 }
 
 func (a *App) onLogout() {
 	a.chat.Disconnect()
+	a.unsubscribeNotifications()
+	a.notifications.Reset()
 	a.session.Clear()
 	a.updateHeader()
 	a.currentPage = screens.PageLogin
 	a.pages.SwitchToPage(screens.PageLogin)
 	a.login.Focus()
+}
+
+func (a *App) subscribeNotifications() {
+	a.unsubscribeNotifications()
+	n, err := api.SubscribeUDP(a.session, a.udpAddr, a.handleChapterNotice)
+	if err != nil {
+		a.SetStatus("[yellow]UDP notifications unavailable: " + err.Error() + "[-]")
+		return
+	}
+	a.notifier = n
+}
+
+func (a *App) unsubscribeNotifications() {
+	if a.notifier != nil {
+		a.notifier.Close()
+		a.notifier = nil
+	}
+}
+
+func (a *App) handleChapterNotice(mangaID string, chapter int) {
+	a.app.QueueUpdateDraw(func() {
+		escapedID := tview.Escape(mangaID)
+		a.notifications.Add(fmt.Sprintf(
+			"[yellow]New chapter released:[-] [aqua]%s[-] — Chapter [green::b]%d[::-]",
+			escapedID, chapter,
+		))
+		if a.currentPage == screens.PageNotifications {
+			a.notifications.ClearUnread()
+		}
+		a.updateHeader()
+		a.SetStatus(fmt.Sprintf(
+			"[yellow::b]New chapter![::-] %s — Ch. %d [gray](F5 for Alerts)[-]",
+			escapedID, chapter,
+		))
+	})
 }
 
 func (a *App) updateHeader() {
@@ -198,12 +265,18 @@ func (a *App) updateHeader() {
 		return fmt.Sprintf(`["%s"] [yellow]%s[-] %s [""]`, page, key, label)
 	}
 
+	alertsLabel := "Alerts"
+	if unread := a.notifications.Unread(); unread > 0 {
+		alertsLabel = fmt.Sprintf("Alerts [red::b](%d)[::-]", unread)
+	}
+
 	a.headerBar.SetText(fmt.Sprintf(
-		` [white::b]MangaHub[::-] %s %s %s %s | [aqua]%s[-] | ["quit"][yellow]Ctrl+Q[-] Quit[""]`,
+		` [white::b]MangaHub[::-] %s %s %s %s %s | [aqua]%s[-] | ["quit"][yellow]Ctrl+Q[-] Quit[""]`,
 		nav(screens.PageBrowser, "F1", "Browser"),
 		nav(screens.PageLibrary, "F2", "Library"),
 		nav(screens.PageChat, "F3", "Chat"),
 		nav(screens.PageStatus, "F4", "Status"),
+		nav(screens.PageNotifications, "F5", alertsLabel),
 		tview.Escape(user),
 	))
 }

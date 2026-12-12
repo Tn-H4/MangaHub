@@ -11,12 +11,14 @@ import (
 )
 
 const (
-	PageLogin   = "login"
-	PageBrowser = "browser"
-	PageDetails = "details"
-	PageLibrary = "library"
-	PageChat    = "chat"
-	PageStatus  = "status"
+	PageLogin         = "login"
+	PageBrowser       = "browser"
+	PageDetails       = "details"
+	PageCreateManga   = "createmanga"
+	PageLibrary       = "library"
+	PageChat          = "chat"
+	PageStatus        = "status"
+	PageNotifications = "notifications"
 )
 
 // Deps bundles shared dependencies and navigation callbacks passed to every screen.

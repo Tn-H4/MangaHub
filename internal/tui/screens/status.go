@@ -37,6 +37,7 @@ func NewStatus(deps Deps) *StatusScreen {
 				"  [aqua]F2[-]       My Library (track reading progress)\n" +
 				"  [aqua]F3[-]       Live Chat (WebSocket rooms)\n" +
 				"  [aqua]F4[-]       Status & Help\n" +
+				"  [aqua]F5[-]       Alerts (live chapter release notifications)\n" +
 				"  [aqua]Ctrl+Q[-]   Quit application\n\n" +
 				"[yellow::b]Screen Shortcuts[::-]\n" +
 				"  [aqua]Browser:[-] Enter opens details, / focuses search, Tab switches focus, r refreshes\n" +

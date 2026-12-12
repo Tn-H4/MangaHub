@@ -8,6 +8,7 @@ import (
 	backenddb "mangahub/internal/backend/db"
 	"mangahub/internal/backend/repository"
 	"mangahub/internal/backend/service"
+	"mangahub/internal/backend/udp"
 	"mangahub/internal/backend/ws"
 	"mangahub/internal/config"
 )
@@ -36,12 +37,19 @@ func main() {
 	hub := ws.NewHub()
 	go hub.Run()
 
+	udpHub, err := udp.New(cfg.UDPAddr, authSvc.VerifyToken) // ":9091"
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer udpHub.Close()
+	go udpHub.Run()
+
 	router := backend.NewRouter(backend.RouterDeps{
 		AuthService:     authSvc,
 		LibraryService:  librarySvc,
 		CatalogClient:   catClient,
 		MangaCache:      service.NoopMangaCache{},
-		ReleaseNotifier: service.NoopReleaseNotifier{},
+		ReleaseNotifier: udpHub,
 		WSHub:           hub,
 	})
 

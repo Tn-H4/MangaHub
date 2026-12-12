@@ -13,7 +13,11 @@ import (
 type BrowserScreen struct {
 	Root        tview.Primitive
 	deps        Deps
+	searchBar   *tview.Flex
 	searchInput *tview.InputField
+	searchBtn   *tview.Button
+	clearBtn    *tview.Button
+	createBtn   *tview.Button
 	table       *tview.Table
 	items       []api.Manga
 }
@@ -35,21 +39,20 @@ func NewBrowser(deps Deps) *BrowserScreen {
 		}
 	})
 
-	searchBtn := tview.NewButton("Search").SetSelectedFunc(func() {
+	s.searchBtn = tview.NewButton("Search").SetSelectedFunc(func() {
 		s.Search(s.searchInput.GetText())
 	})
-	clearBtn := tview.NewButton("Clear").SetSelectedFunc(func() {
+	s.clearBtn = tview.NewButton("Clear").SetSelectedFunc(func() {
 		s.searchInput.SetText("")
 		s.Search("")
 	})
+	s.createBtn = tview.NewButton("Create Manga").SetSelectedFunc(func() {
+		s.deps.ShowPage(PageCreateManga)
+	})
 
-	searchBar := tview.NewFlex().SetDirection(tview.FlexColumn).
-		AddItem(s.searchInput, 0, 1, true).
-		AddItem(nil, 1, 0, false).
-		AddItem(searchBtn, 10, 0, false).
-		AddItem(nil, 1, 0, false).
-		AddItem(clearBtn, 9, 0, false)
-	searchBar.SetBorder(true).SetTitle(" Manga Catalog ")
+	s.searchBar = tview.NewFlex().SetDirection(tview.FlexColumn)
+	s.searchBar.SetBorder(true).SetTitle(" Manga Catalog ")
+	s.refreshSearchBar()
 
 	s.table = tview.NewTable().
 		SetBorders(false).
@@ -80,10 +83,35 @@ func NewBrowser(deps Deps) *BrowserScreen {
 	s.renderHeaders()
 
 	s.Root = tview.NewFlex().SetDirection(tview.FlexRow).
-		AddItem(searchBar, 3, 0, false).
+		AddItem(s.searchBar, 3, 0, false).
 		AddItem(s.table, 0, 1, true)
 
 	return s
+}
+
+func (s *BrowserScreen) refreshSearchBar() {
+	s.searchBar.Clear()
+	s.searchBar.
+		AddItem(s.searchInput, 0, 1, true).
+		AddItem(nil, 1, 0, false).
+		AddItem(s.searchBtn, 10, 0, false).
+		AddItem(nil, 1, 0, false).
+		AddItem(s.clearBtn, 9, 0, false)
+	if s.deps.Session.IsAdmin() {
+		s.searchBar.
+			AddItem(nil, 1, 0, false).
+			AddItem(s.createBtn, 14, 0, false)
+	}
+}
+
+// HasCreateButton reports whether the admin Create Manga button is currently shown.
+func (s *BrowserScreen) HasCreateButton() bool {
+	for i := 0; i < s.searchBar.GetItemCount(); i++ {
+		if s.searchBar.GetItem(i) == s.createBtn {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *BrowserScreen) Focus() {
@@ -95,6 +123,7 @@ func (s *BrowserScreen) Focus() {
 }
 
 func (s *BrowserScreen) Load() {
+	s.refreshSearchBar()
 	s.Search(s.searchInput.GetText())
 }
 

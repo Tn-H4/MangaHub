@@ -187,6 +187,24 @@ func TestAuthFailure(t *testing.T) {
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 for non-admin, got %d", rec.Code)
 	}
+
+	// Non-admin calling /api/admin/createmanga -> 403, old /api/admin/manga -> 404
+	req = httptest.NewRequest(http.MethodPost, "/api/admin/createmanga", strings.NewReader(`{"id":"test","title":"Test","genres":["Action"]}`))
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Content-Type", "application/json")
+	rec = httptest.NewRecorder()
+	env.router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for non-admin on /api/admin/createmanga, got %d", rec.Code)
+	}
+
+	req = httptest.NewRequest(http.MethodPost, "/api/admin/manga", strings.NewReader(`{}`))
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec = httptest.NewRecorder()
+	env.router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for removed /api/admin/manga route, got %d", rec.Code)
+	}
 }
 
 func TestInvalidChapterProgress(t *testing.T) {

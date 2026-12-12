@@ -110,3 +110,9 @@ func (s *AuthService) ParseToken(raw string) (*TokenClaims, error) {
 	}
 	return claims, nil
 }
+
+// VerifyToken reports whether a token is valid. Used by the UDP hub.
+func (s *AuthService) VerifyToken(raw string) error {
+	_, err := s.ParseToken(raw)
+	return err
+}

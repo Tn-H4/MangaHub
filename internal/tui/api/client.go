@@ -226,12 +226,30 @@ func (c *Client) UpdateProgress(mangaID string, chapter int) (*LibraryEntry, err
 	return &out, nil
 }
 
+type CreateMangaRequest struct {
+	ID            string   `json:"id"`
+	Title         string   `json:"title"`
+	Author        string   `json:"author"`
+	Genres        []string `json:"genres"`
+	Status        string   `json:"status"`
+	TotalChapters int32    `json:"total_chapters"`
+	Description   string   `json:"description"`
+}
+
 func (c *Client) AdminRelease(mangaID string, totalChapters int32) (*Manga, error) {
 	var out Manga
 	err := c.do(http.MethodPost, "/api/admin/manga/"+url.PathEscape(mangaID)+"/release", map[string]int32{
 		"total_chapters": totalChapters,
 	}, &out)
 	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) AdminCreateManga(req CreateMangaRequest) (*Manga, error) {
+	var out Manga
+	if err := c.do(http.MethodPost, "/api/admin/createmanga", req, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
