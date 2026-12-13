@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mangahub/gen/catalogpb"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,6 +17,7 @@ import (
 var (
 	ErrNotFound     = errors.New("manga not found")
 	ErrLowerChapter = errors.New("total_chapters cannot be lower than current value")
+	ErrDuplicate    = errors.New("manga already exists")
 )
 
 type MangaRecord struct {
@@ -206,11 +208,11 @@ type scanner interface {
 
 func scanManga(s scanner) (MangaRecord, error) {
 	var (
-		m          MangaRecord
-		author     sql.NullString
-		genresRaw  sql.NullString
-		status     sql.NullString
-		desc       sql.NullString
+		m         MangaRecord
+		author    sql.NullString
+		genresRaw sql.NullString
+		status    sql.NullString
+		desc      sql.NullString
 	)
 	if err := s.Scan(&m.ID, &m.Title, &author, &genresRaw, &status, &m.TotalChapters, &desc); err != nil {
 		return MangaRecord{}, err
@@ -239,4 +241,18 @@ func parseGenres(raw string) []string {
 		}
 	}
 	return out
+}
+func (r *Repo) Create(m *catalogpb.Manga) error {
+	genres := strings.Join(m.Genres, ",")
+	_, err := r.db.Exec(
+		`INSERT INTO manga (id, title, author, genres, status, total_chapters, description)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		m.Id, m.Title, m.Author, genres, m.Status, m.TotalChapters, m.Description)
+	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+			return ErrDuplicate
+		}
+		return err
+	}
+	return nil
 }

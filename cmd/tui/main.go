@@ -1,28 +1,28 @@
 package main
 
 import (
-	"flag"
 	"log"
 	"os"
 
+	"mangahub/internal/config"
 	"mangahub/internal/tui"
+	"mangahub/internal/tui/api"
+	"mangahub/internal/tui/session"
 )
 
 func main() {
-	httpURL := flag.String("http", getEnv("MANGAHUB_HTTP", "http://localhost:8080"), "Backend HTTP base URL")
-	tcpAddr := flag.String("tcp", getEnv("MANGAHUB_TCP", "localhost:9090"), "Backend TCP progress hub address")
-	udpAddr := flag.String("udp", getEnv("MANGAHUB_UDP", "localhost:9091"), "Backend UDP broadcaster address")
-	flag.Parse()
+	cfg := config.Load()
 
-	app := tui.NewApp(*httpURL, *tcpAddr, *udpAddr)
+	baseURL := os.Getenv("BACKEND_URL")
+	if baseURL == "" {
+		baseURL = "http://localhost:8080"
+	}
+
+	sess := session.New(baseURL)
+	client := api.New(sess)
+	app := tui.NewApp(sess, client, cfg.UDPAddr, cfg.TCPAddr)
+
 	if err := app.Run(); err != nil {
-		log.Fatalf("tui error: %v", err)
+		log.Fatalf("run tui: %v", err)
 	}
-}
-
-func getEnv(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
 }

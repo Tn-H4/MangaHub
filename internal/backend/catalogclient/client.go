@@ -101,6 +101,13 @@ func MapError(err error) (int, string) {
 	}
 }
 
+// internal/backend/catalogclient/client.go
+func (c *Client) CreateManga(ctx context.Context, req *catalogpb.CreateRequest) (*catalogpb.Manga, error) {
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	return c.rpc.CreateManga(ctx, req)
+}
+
 func fromProto(m *catalogpb.Manga) *model.Manga {
 	if m == nil {
 		return nil

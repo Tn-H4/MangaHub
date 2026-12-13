@@ -30,7 +30,7 @@ func NewBroadcaster() *Broadcaster {
 	}
 }
 
-func (b *Broadcaster) ListenAndServe(addr string) error {
+func (b *Broadcaster) Bind(addr string) error {
 	pc, err := net.ListenPacket("udp", addr)
 	if err != nil {
 		return err
@@ -38,8 +38,41 @@ func (b *Broadcaster) ListenAndServe(addr string) error {
 	b.mu.Lock()
 	b.conn = pc
 	b.mu.Unlock()
+	log.Printf("UDP chapter broadcaster listening on %s", pc.LocalAddr().String())
+	return nil
+}
 
-	log.Printf("UDP chapter broadcaster listening on %s", addr)
+func (b *Broadcaster) Addr() string {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	if b.conn == nil {
+		return ""
+	}
+	return b.conn.LocalAddr().String()
+}
+
+func (b *Broadcaster) Close() error {
+	b.mu.RLock()
+	pc := b.conn
+	b.mu.RUnlock()
+	if pc == nil {
+		return nil
+	}
+	return pc.Close()
+}
+
+func (b *Broadcaster) ListenAndServe(addr string) error {
+	if err := b.Bind(addr); err != nil {
+		return err
+	}
+	return b.Serve()
+}
+
+func (b *Broadcaster) Serve() error {
+	b.mu.RLock()
+	pc := b.conn
+	b.mu.RUnlock()
+
 	buf := make([]byte, 2048)
 	for {
 		n, remoteAddr, err := pc.ReadFrom(buf)

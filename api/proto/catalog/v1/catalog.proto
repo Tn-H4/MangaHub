@@ -6,6 +6,8 @@ service CatalogService {
   rpc SearchManga   (SearchRequest)  returns (SearchResponse);
   rpc GetManga      (GetRequest)     returns (Manga);
   rpc UpdateChapters(UpdateRequest)  returns (Manga);
+  rpc CreateManga    (CreateRequest) returns (Manga);   // new
+
 }
 
 message Manga {
@@ -17,6 +19,15 @@ message Manga {
   int32 total_chapters = 6;
   string description = 7;
 }
+message CreateRequest {
+  string id = 1;              // slug, e.g. "one-piece"
+  string title = 2;
+  string author = 3;
+  repeated string genres = 4;
+  string status = 5;          // ongoing | completed
+  int32 total_chapters = 6;
+  string description = 7;
+} 
 
 message SearchRequest  { string query = 1; int32 limit = 2; }
 message SearchResponse { repeated Manga items = 1; }

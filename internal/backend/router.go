@@ -52,8 +52,10 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 			admin.Use(middleware.RequireAdmin())
 			{
 				admin.POST("/manga/:id/release", adminHandler.Release)
+				admin.POST("/createmanga", adminHandler.CreateManga)
 			}
 		}
+
 	}
 
 	r.GET("/ws", middleware.Auth(deps.AuthService), wsHandler.ServeWS)

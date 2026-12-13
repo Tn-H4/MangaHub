@@ -3,11 +3,13 @@ package catalog
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	"mangahub/gen/catalogpb"
+	"mangahub/internal/catalog/db"
 	catalogdb "mangahub/internal/catalog/db"
 )
 
@@ -69,6 +71,31 @@ func (s *Server) UpdateChapters(ctx context.Context, req *catalogpb.UpdateReques
 		return nil, status.Errorf(codes.Internal, "update chapters: %v", err)
 	}
 	return toProto(*m), nil
+}
+
+// internal/catalog/server.go
+func (s *Server) CreateManga(ctx context.Context, req *catalogpb.CreateRequest) (*catalogpb.Manga, error) {
+	if strings.TrimSpace(req.Id) == "" || strings.TrimSpace(req.Title) == "" {
+		return nil, status.Error(codes.InvalidArgument, "id and title are required")
+	}
+	if req.TotalChapters < 0 {
+		return nil, status.Error(codes.InvalidArgument, "total_chapters must be >= 0")
+	}
+	if len(req.Genres) == 0 {
+		return nil, status.Error(codes.InvalidArgument, "at least one genre is required")
+	}
+
+	m := &catalogpb.Manga{
+		Id: req.Id, Title: req.Title, Author: req.Author, Genres: req.Genres,
+		Status: req.Status, TotalChapters: req.TotalChapters, Description: req.Description,
+	}
+	if err := s.repo.Create(m); err != nil {
+		if errors.Is(err, db.ErrDuplicate) {
+			return nil, status.Error(codes.AlreadyExists, "manga id already exists")
+		}
+		return nil, status.Error(codes.Internal, "failed to create manga")
+	}
+	return m, nil
 }
 
 func toProto(m catalogdb.MangaRecord) *catalogpb.Manga {
