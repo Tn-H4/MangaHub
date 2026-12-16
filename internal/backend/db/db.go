@@ -23,13 +23,20 @@ func Open(path string) (*sql.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open backend sqlite: %w", err)
 	}
+	sqlDB.SetMaxOpenConns(1)
 	if err := sqlDB.Ping(); err != nil {
 		_ = sqlDB.Close()
 		return nil, fmt.Errorf("ping backend sqlite: %w", err)
 	}
-	if _, err := sqlDB.Exec(`PRAGMA foreign_keys = ON;`); err != nil {
+	if _, err := sqlDB.Exec(`PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;`); err != nil {
 		_ = sqlDB.Close()
-		return nil, fmt.Errorf("enable foreign keys: %w", err)
+		return nil, fmt.Errorf("configure backend sqlite pragmas: %w", err)
+	}
+	if path != ":memory:" {
+		if _, err := sqlDB.Exec(`PRAGMA journal_mode = WAL;`); err != nil {
+			_ = sqlDB.Close()
+			return nil, fmt.Errorf("enable WAL mode: %w", err)
+		}
 	}
 	if err := migrate(sqlDB); err != nil {
 		_ = sqlDB.Close()

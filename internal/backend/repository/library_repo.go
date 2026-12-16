@@ -72,20 +72,18 @@ func (r *LibraryRepo) Add(ctx context.Context, userID int64, mangaID, status str
 }
 
 func (r *LibraryRepo) UpdateProgress(ctx context.Context, userID int64, mangaID string, chapter int) (*model.LibraryEntry, error) {
-	res, err := r.db.ExecContext(ctx, `
+	var e model.LibraryEntry
+	err := r.db.QueryRowContext(ctx, `
 		UPDATE user_library
 		SET current_chapter = ?, version = version + 1, updated_at = CURRENT_TIMESTAMP
 		WHERE user_id = ? AND manga_id = ?
-	`, chapter, userID, mangaID)
-	if err != nil {
-		return nil, err
-	}
-	affected, err := res.RowsAffected()
-	if err != nil {
-		return nil, err
-	}
-	if affected == 0 {
+		RETURNING user_id, manga_id, status, current_chapter, updated_at, version
+	`, chapter, userID, mangaID).Scan(&e.UserID, &e.MangaID, &e.Status, &e.CurrentChapter, &e.UpdatedAt, &e.Version)
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	return r.Get(ctx, userID, mangaID)
+	if err != nil {
+		return nil, err
+	}
+	return &e, nil
 }
