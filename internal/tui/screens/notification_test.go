@@ -43,4 +43,16 @@ func TestNotificationsLifecycle(t *testing.T) {
 	if !strings.Contains(n.View.GetText(true), "No notifications yet") {
 		t.Fatalf("expected placeholder restored after Reset, got %q", n.View.GetText(true))
 	}
+	if n.IsSubscribed() {
+		t.Fatalf("expected unsubscribed after Reset")
+	}
+
+	n.SetSubscribed(true)
+	if !n.IsSubscribed() {
+		t.Fatalf("expected subscribed after SetSubscribed(true)")
+	}
+	n.Reset()
+	if n.IsSubscribed() {
+		t.Fatalf("expected unsubscribed after Reset")
+	}
 }

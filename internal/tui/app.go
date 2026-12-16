@@ -35,14 +35,25 @@ type App struct {
 	notifications *screens.Notifications
 }
 
-func NewApp(sess *session.Session, client *api.Client, addrs ...string) *App {
-	udpAddr := "localhost:9091"
-	if len(addrs) > 0 && strings.TrimSpace(addrs[0]) != "" {
-		udpAddr = strings.TrimSpace(addrs[0])
+func normalizeClientAddr(addr, fallback string) string {
+	addr = strings.TrimSpace(addr)
+	if addr == "" {
+		return fallback
 	}
-	tcpAddr := "localhost:9090"
-	if len(addrs) > 1 && strings.TrimSpace(addrs[1]) != "" {
-		tcpAddr = strings.TrimSpace(addrs[1])
+	if strings.HasPrefix(addr, ":") {
+		return "127.0.0.1" + addr
+	}
+	return addr
+}
+
+func NewApp(sess *session.Session, client *api.Client, addrs ...string) *App {
+	udpAddr := "127.0.0.1:9091"
+	if len(addrs) > 0 {
+		udpAddr = normalizeClientAddr(addrs[0], udpAddr)
+	}
+	tcpAddr := "127.0.0.1:9090"
+	if len(addrs) > 1 {
+		tcpAddr = normalizeClientAddr(addrs[1], tcpAddr)
 	}
 
 	a := &App{
@@ -107,7 +118,8 @@ func NewApp(sess *session.Session, client *api.Client, addrs ...string) *App {
 	a.pages.AddPage(screens.PageLibrary, a.library.Root, true, false)
 	a.pages.AddPage(screens.PageChat, a.chat.Root, true, false)
 	a.pages.AddPage(screens.PageStatus, a.status.Root, true, false)
-	a.pages.AddPage(screens.PageNotifications, a.notifications.View, true, false)
+	a.pages.AddPage(screens.PageNotifications, a.notifications.Root, true, false)
+	a.notifications.SetToggleHandler(a.toggleNotifications)
 
 	root := tview.NewFlex().SetDirection(tview.FlexRow).
 		AddItem(a.headerBar, 1, 0, false).
@@ -190,7 +202,7 @@ func (a *App) ShowPage(name string) {
 		a.status.Refresh()
 		a.status.Focus()
 	case screens.PageNotifications:
-		a.app.SetFocus(a.notifications.View)
+		a.notifications.Focus(a.app)
 	}
 }
 
@@ -206,7 +218,7 @@ func (a *App) OpenDetails(mangaID string) {
 }
 
 func (a *App) onLogin() {
-	a.subscribeNotifications()
+	a.notifications.SetSubscribed(false)
 	a.subscribeProgress()
 	a.updateHeader()
 	a.ShowPage(screens.PageBrowser)
@@ -224,14 +236,27 @@ func (a *App) onLogout() {
 	a.login.Focus()
 }
 
+func (a *App) toggleNotifications() {
+	if a.notifier != nil {
+		a.unsubscribeNotifications()
+		a.notifications.SetSubscribed(false)
+		a.SetStatus("[yellow]Unsubscribed from UDP chapter alerts[-]")
+		return
+	}
+	a.subscribeNotifications()
+}
+
 func (a *App) subscribeNotifications() {
 	a.unsubscribeNotifications()
 	n, err := api.SubscribeUDP(a.session, a.udpAddr, a.handleChapterNotice)
 	if err != nil {
+		a.notifications.SetSubscribed(false)
 		a.SetStatus("[yellow]UDP notifications unavailable: " + err.Error() + "[-]")
 		return
 	}
 	a.notifier = n
+	a.notifications.SetSubscribed(true)
+	a.SetStatus("[green]Subscribed to UDP chapter alerts[-]")
 }
 
 func (a *App) unsubscribeNotifications() {
