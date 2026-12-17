@@ -27,7 +27,6 @@ Copy-Item .env.example .env
 | UDP Chapter Broadcaster | `UDP_ADDR` | `:9091` |
 | gRPC Catalog Service | `GRPC_ADDR` / `CATALOG_GRPC_TARGET` | `:9092` / `localhost:9092` |
 
-## Running the System
 
 ## Running the System
 
