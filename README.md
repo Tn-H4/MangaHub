@@ -1,25 +1,24 @@
 # MangaHub
 
-A Net-Centric project about manga discovery, library tracking, live chat, and notification system consisting of three independently runnable Go programs:
+Terminal-based manga discovery, library tracking, new-chapter notification, and live discussion system built in Go across three independently runnable processes:
 
-1. **gRPC Catalog Service** (`cmd/catalog`) - SQLite-backed manga catalog (`data/catalog.db`, auto-seeded from `data/manga_seed.json` when empty).
-2. **MangaHub Backend** (`cmd/backend`) - Gin REST API, WebSocket chat hub, TCP progress hub, and UDP chapter broadcaster (`data/backend.db`).
-3. **MangaHub TUI Client** (`cmd/tui`) - Terminal UI built with `tview`.
+1. **gRPC Catalog Service (`cmd/catalog`)** — Standalone gRPC server owning `data/catalog.db` (SQLite, auto-seeded from `data/manga_seed.json` when empty).
+2. **MangaHub Backend (`cmd/backend`)** — Gin REST API, Gorilla WebSocket chat hub, TCP progress sync hub, and UDP chapter broadcaster owning `data/backend.db` (SQLite, WAL mode).
+3. **MangaHub TUI Client (`cmd/tui`)** — Terminal UI built with `tview` (multiple concurrent instances supported).
 
-## Prerequisites
+## Prerequisites & Required Services
 
 - **Go 1.25+** (built and tested with Go 1.26)
-- No external database server or Docker required (uses embedded SQLite via `modernc.org/sqlite`).
+- **No external services required** — embedded SQLite (`modernc.org/sqlite`) is used; no Docker or external database server is needed.
+- Start `cmd/catalog` first, then `cmd/backend`, then one or more `cmd/tui` clients.
 
-## Configuration
+## Configuration & Ports
 
-Copy `.env.example` to `.env` if you want to override defaults:
+Copy `.env.example` to `.env` to override defaults (e.g., when running TUI clients from another machine on the LAN):
 
 ```powershell
 Copy-Item .env.example .env
 ```
-
-Default ports and paths:
 
 | Service / Protocol | Env Variable | Default |
 |---|---|---|
@@ -30,37 +29,41 @@ Default ports and paths:
 
 ## Running the System
 
-Open three separate terminals in `MangaHub/` and start the services in order:
+Open separate terminals in `MangaHub/` and start the three processes in order:
 
 ```powershell
-# Terminal 1: Start gRPC Catalog Service first
+# Terminal 1: gRPC Catalog Service (start first)
 go run ./cmd/catalog
 
-# Terminal 2: Start Gin + TCP + UDP + WebSocket Backend
+# Terminal 2: Gin + WebSocket + TCP + UDP Backend
 go run ./cmd/backend
 
-# Terminal 3 (and Terminal 4 for multi-client demos): Start TUI Client
+# Terminal 3 (and additional terminals for multi-client demos): TUI Client
 go run ./cmd/tui
 ```
 
-*(Optional: run `go build ./cmd/catalog ./cmd/backend ./cmd/tui` first to warm the Go build cache before your demo.)*
-
 ## Demo Accounts
 
-User accounts are stored in `data/backend.db` (empty on fresh startup-register via the TUI Login screen or `POST /api/auth/register`):
+Accounts are persisted in `data/backend.db` (empty on fresh startup; register via the TUI Login screen or `POST /api/auth/register`):
 
-- **Admin account:** Register with username `admin` (password >= 4 chars) to unlock admin-only endpoints (`POST /api/admin/manga/:id/release` and `POST /api/admin/createmanga`).
-- **Standard user accounts:** Register any other username (e.g., `alice`, `bob`) for browsing, library tracking, TCP progress sync, UDP alerts, and WebSocket chat.
+- **Admin account:** Register with username `admin` (password >= 4 chars) to access admin-only endpoints (`POST /api/admin/manga/:id/release`, `POST /api/admin/createmanga`).
+- **Standard accounts:** Register any other username (e.g., `alice`, `bob`) for browsing, library tracking, TCP progress sync, UDP alerts, and WebSocket chat.
 
 ## Running Tests
 
 ```powershell
+# Standard test run
 go test ./...
+
+# Race-detector verification (matches report; requires CGO_ENABLED=1 + C compiler, e.g., on Linux/WSL)
+go test -race -v -count=1 ./internal/backend ./internal/tui/api ./internal/tui/screens
 ```
+
+For the live 20-worker concurrent progress stress test (`tools/raceupdate`), see [RACE_TEST_GUIDE.md](RACE_TEST_GUIDE.md).
 
 ## Known Limitations
 
-- **UDP delivery is best-effort:** New-chapter datagrams are not acknowledged or retransmitted if a client is offline.
-- **TCP sender echo:** Updating progress in one TUI session notifies all active TCP sessions for that user (including the sender's own session).
-- **Optional Redis cache (F07) not enabled:** `MangaCache` defaults to `NoopMangaCache` in `cmd/backend/main.go`.
-- **Race detector on Windows:** `go test -race ./...` requires `CGO_ENABLED=1` with a C compiler installed.
+- **Best-effort UDP alerts:** New-chapter datagrams are neither acknowledged nor retransmitted; offline clients miss announcements until they refresh.
+- **Single-instance in-memory hubs & ephemeral chat:** TCP, UDP, and WebSocket registries live in backend memory and chat messages are not persisted.
+- **TCP sender echo:** `NotifyProgress` broadcasts to all active TCP sessions of a user (including the originating session), kept consistent via monotonic version ordering.
+- **Race detector on Windows:** `go test -race` requires `CGO_ENABLED=1` with a C compiler installed (or running on Linux/WSL).
